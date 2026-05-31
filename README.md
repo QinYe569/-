@@ -35,7 +35,10 @@ Movie-Muse/
 │   │   ├── login.html          # 登录页面
 │   │   ├── register.html       # 注册页面
 │   │   ├── profile.html        # 个人中心
-│   │   ├── movie-detail.html   # 电影详情（含评论区）⭐
+│   │   ├── movie-detail.html   # 电影详情 - 星际穿越（含评论区）⭐
+│   │   ├── movie-detail-shawshank.html  # 肖申克的救赎专属详情页 ⭐
+│   │   ├── movie-detail-spirited.html   # 千与千寻专属详情页 ⭐
+│   │   ── movie-detail-unavailable.html # 暂无资源统一页面 ⭐
 │   │   ├── favorite.html       # 收藏夹
 │   │   └── category-list.html  # 电影分类列表 ⭐
 │   ├── admin/                   # 管理员模块
