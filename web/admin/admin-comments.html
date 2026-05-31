@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论管理 - Movie-Muse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #1a1a2e;
+            --sidebar-hover: #16213e;
+            --primary-color: #9333ea;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: url('../images/pawel-czerwinski-VWVO0g9A3rg-unsplash.jpg') center center / cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(243, 244, 246, 0.3);
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar-bg);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar .logo {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .logo h1 {
+            font-size: 40px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #9333ea, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #9ca3af;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-nav a:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .sidebar-nav a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem 3rem;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-left a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-left a:hover {
+            color: var(--primary-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9333ea, #a855f7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box input {
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            width: 300px;
+            outline: none;
+        }
+
+        /* Comments List */
+        .comments-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .comment-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #9333ea;
+        }
+
+        .comment-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .comment-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-details h4 {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .comment-movie {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f9fafb;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .comment-movie img {
+            width: 30px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .comment-movie span {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .comment-content {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .comment-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .comment-time {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .delete-comment-btn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .delete-comment-btn:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+        }
+
+        /* Delete Confirmation Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-title {
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-title i {
+            color: #ef4444;
+        }
+
+        .modal-message {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .modal-message strong {
+            color: #ffffff;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .modal-cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-confirm-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h1>Movie-Muse</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="admin-dashboard.html"><i class="fas fa-home"></i> 控制台</a></li>
+                <li><a href="admin-movie-list.html"><i class="fas fa-film"></i> 电影管理</a></li>
+                <li><a href="admin-category.html"><i class="fas fa-tags"></i> 分类管理</a></li>
+                <li><a href="admin-users.html"><i class="fas fa-users"></i> 用户管理</a></li>
+                <li><a href="admin-comments.html" class="active"><i class="fas fa-comments"></i> 评论管理</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <a href="../index.html">
+                    <i class="fas fa-home"></i> 返回首页
+                </a>
+            </div>
+            <div class="nav-right">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <span style="font-weight: 500;">管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-comments" style="margin-right: 12px; color: #9333ea;"></i>评论管理</h1>
+            <p class="page-subtitle">管理所有用户评论，包括查看、删除等操作</p>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="search-box">
+                <input type="text" placeholder="搜索用户名或电影名..." id="searchInput" onkeyup="searchComments()">
+            </div>
+        </div>
+
+        <!-- Comments Container -->
+        <div class="comments-container" id="commentsContainer">
+            <!-- 评论将通过 JS 动态加载 -->
+        </div>
+    </main>
+
+    <!-- 删除评论确认弹窗 -->
+    <div id="deleteConfirmModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                确认删除
+            </div>
+            <div class="modal-message">
+                您确定要删除这条评论吗？<br>
+                <strong id="deleteCommentPreview"></strong>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-cancel-btn" id="cancelDeleteBtn">
+                    <i class="fas fa-times"></i> 取消
+                </button>
+                <button class="modal-confirm-btn" id="confirmDeleteBtn">
+                    <i class="fas fa-trash-alt"></i> 删除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // 评论管理系统
+        const AdminCommentSystem = {
+            // 模拟评论数据
+            mockComments: [
+                {
+                    id: 1,
+                    movieId: 1,
+                    movieTitle: '星际穿越',
+                    moviePoster: 'https://picsum.photos/30/45?random=101',
+                    content: '这部科幻电影真的太震撼了！诺兰导演对时间和空间的诠释令人叹为观止。汉斯·季默的配乐更是锦上添花，强烈推荐！',
+                    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+                    username: 'user123',
+                    userEmail: 'user123@example.com'
+                },
+                {
+                    id: 2,
+                    movieId: 2,
+                    movieTitle: '盗梦空间',
+                    moviePoster: 'https://picsum.photos/30/45?random=102',
+                    content: '梦境中的梦境，层层递进的设定非常巧妙。看完之后回味无穷，需要二刷才能完全理解所有细节。',
+                    timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                    username: 'lisi',
+                    userEmail: 'lisi@example.com'
+                },
+                {
+                    id: 3,
+                    movieId: 3,
+                    movieTitle: '泰坦尼克号',
+                    moviePoster: 'https://picsum.photos/30/45?random=103',
+                    content: '经典的爱情故事，每次看都会被感动。Jack 和 Rose 的爱情故事让人难以忘怀，主题曲也超级好听。',
+                    timestamp: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+                    username: 'zhangsan',
+                    userEmail: 'zhangsan@example.com'
+                },
+                {
+                    id: 4,
+                    movieId: 4,
+                    movieTitle: '阿凡达',
+                    moviePoster: 'https://picsum.photos/30/45?random=104',
+                    content: '视觉效果太棒了！潘多拉星球的构建令人惊叹，卡梅隆导演再次证明了他是科幻电影大师。',
+                    timestamp: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+                    username: 'wangwu',
+                    userEmail: 'wangwu@example.com'
+                },
+                {
+                    id: 5,
+                    movieId: 5,
+                    movieTitle: '沙丘',
+                    moviePoster: 'https://picsum.photos/30/45?random=105',
+                    content: '维伦纽瓦导演的风格独特，电影的每一帧都像艺术品。虽然节奏较慢，但氛围营造得非常到位。',
+                    timestamp: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
+                    username: 'chen666',
+                    userEmail: 'chen666@example.com'
+                }
+            ],
+            
+            deleteCommentId: null,
+            
+            init: function() {
+                this.renderComments();
+                this.setupDeleteModal();
+            },
+            
+            renderComments: function() {
+                const container = document.getElementById('commentsContainer');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                if (this.mockComments.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-comment-slash"></i>
+                            <p>暂无评论</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                this.mockComments.forEach(comment => {
+                    const commentElement = this.createCommentElement(comment);
+                    container.appendChild(commentElement);
+                });
+            },
+            
+            createCommentElement: function(comment) {
+                const div = document.createElement('div');
+                div.className = 'comment-item';
+                div.dataset.commentId = comment.id;
+                
+                const timeAgo = this.getTimeAgo(comment.timestamp);
+                const userInitial = comment.username.charAt(0).toUpperCase();
+                
+                div.innerHTML = `
+                    <div class="comment-header">
+                        <div class="comment-user-info">
+                            <div class="user-avatar-small">${userInitial}</div>
+                            <div class="user-details">
+                                <h4>${comment.username}</h4>
+                                <p>${comment.userEmail}</p>
+                            </div>
+                        </div>
+                        <div class="comment-movie">
+                            <img src="${comment.moviePoster}" alt="${comment.movieTitle}">
+                            <span>${comment.movieTitle}</span>
+                        </div>
+                    </div>
+                    <div class="comment-content">
+                        ${comment.content}
+                    </div>
+                    <div class="comment-footer">
+                        <span class="comment-time">${timeAgo}</span>
+                        <button class="delete-comment-btn" data-comment-id="${comment.id}">
+                            <i class="fas fa-trash-alt"></i> 删除
+                        </button>
+                    </div>
+                `;
+                
+                // 绑定删除按钮事件
+                const deleteBtn = div.querySelector('.delete-comment-btn');
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showDeleteModal(comment.id, comment.content);
+                });
+                
+                return div;
+            },
+            
+            getTimeAgo: function(timestamp) {
+                const now = new Date();
+                const past = new Date(timestamp);
+                const diffInSeconds = Math.floor((now - past) / 1000);
+                
+                if (diffInSeconds < 60) {
+                    return '刚刚';
+                } else if (diffInSeconds < 3600) {
+                    return Math.floor(diffInSeconds / 60) + '分钟前';
+                } else if (diffInSeconds < 86400) {
+                    return Math.floor(diffInSeconds / 3600) + '小时前';
+                } else if (diffInSeconds < 86400 * 30) {
+                    return Math.floor(diffInSeconds / 86400) + '天前';
+                } else if (diffInSeconds < 86400 * 365) {
+                    return Math.floor(diffInSeconds / (86400 * 30)) + '个月前';
+                } else {
+                    return Math.floor(diffInSeconds / (86400 * 365)) + '年前';
+                }
+            },
+            
+            showDeleteModal: function(commentId, content) {
+                this.deleteCommentId = commentId;
+                const preview = document.getElementById('deleteCommentPreview');
+                if (preview) {
+                    preview.textContent = '"' + content.substring(0, 50) + (content.length > 50 ? '...' : '') + '"';
+                }
+                
+                const modal = document.getElementById('deleteConfirmModal');
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            },
+            
+            hideDeleteModal: function() {
+                this.deleteCommentId = null;
+                const modal = document.getElementById('deleteConfirmModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                }
+            },
+            
+            deleteComment: function() {
+                if (this.deleteCommentId === null) return;
+                
+                const index = this.mockComments.findIndex(c => c.id === this.deleteCommentId);
+                if (index !== -1) {
+                    this.mockComments.splice(index, 1);
+                    this.renderComments();
+                    alert('评论已删除');
+                }
+                
+                this.hideDeleteModal();
+            },
+            
+            setupDeleteModal: function() {
+                const cancelBtn = document.getElementById('cancelDeleteBtn');
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                const modal = document.getElementById('deleteConfirmModal');
+                
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', () => {
+                        this.hideDeleteModal();
+                    });
+                }
+                
+                if (confirmBtn) {
+                    confirmBtn.addEventListener('click', () => {
+                        this.deleteComment();
+                    });
+                }
+                
+                if (modal) {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            this.hideDeleteModal();
+                        }
+                    });
+                }
+            },
+            
+            searchComments: function() {
+                const input = document.getElementById('searchInput');
+                const filter = input.value.toLowerCase();
+                const items = document.querySelectorAll('.comment-item');
+                
+                items.forEach(item => {
+                    const username = item.querySelector('.user-details h4').textContent.toLowerCase();
+                    const movieTitle = item.querySelector('.comment-movie span').textContent.toLowerCase();
+                    
+                    if (username.indexOf(filter) > -1 || movieTitle.indexOf(filter) > -1) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+        };
+        
+        // 检查管理员权限
+        document.addEventListener('DOMContentLoaded', function() {
+            const userRole = localStorage.getItem('userRole');
+            if (userRole !== 'admin') {
+                alert('请先登录管理员账号');
+                window.location.href = '../user/login.html';
+            }
+            
+            // 初始化评论管理系统
+            AdminCommentSystem.init();
+        });
+    </script>
+</body>
+</html>
